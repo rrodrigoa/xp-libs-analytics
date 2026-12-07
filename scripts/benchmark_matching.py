@@ -17,14 +17,14 @@ from xp_libs_analytics import AnalyticsEngine, Limits
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument(
-        "--output", type=Path, default=Path("docs/evidence/matching-benchmarks-v0.4.json")
-    )
+    parser.add_argument("--output", type=Path, default=Path("reports/matching-benchmarks.json"))
     parser.add_argument("--compare-baseline", type=Path)
     parser.add_argument("--baseline", action="store_true")
     parser.add_argument("--trusted-in-process", action="store_true")
     parser.add_argument("--repeats", type=int, default=9)
     args = parser.parse_args()
+    if not 1 <= args.repeats <= 100:
+        parser.error("repeats must be 1..100")
     engine = AnalyticsEngine(limits=Limits(max_queries_per_minute=10000))
     if args.trusted_in_process and not args.baseline:
         engine.limits = replace(engine.limits, force_matching_isolation=False)
@@ -95,8 +95,7 @@ def main():
         "cpu": platform.processor(),
         "logical_cpus": psutil.cpu_count(),
         "memory_bytes": psutil.virtual_memory().total,
-        "trusted_in_process": args.trusted_in_process,
-        "repeats": args.repeats,
+        "trusted_in_process": engine.limits.force_matching_isolation is False,
         "measurements": {},
     }
     for name, filters, extra, expected in cases:
@@ -117,17 +116,28 @@ def main():
             started = perf_counter()
             result = engine.query_yaml(query)
             samples.append((perf_counter() - started) * 1000)
-            assert result.get("rows") == [{"n": expected}], result
+            if result.get("rows") != [{"n": expected}]:
+                raise RuntimeError("Benchmark query returned an unexpected result")
+        comparisons = result.get("matching", {}).get("comparisons", 0)
+        if type(comparisons) is not int or comparisons < 0:
+            raise RuntimeError("Benchmark returned an invalid comparison count")
         report["measurements"][name] = {
             "rows": 10000,
             "p50_ms": statistics.median(samples),
             "p95_ms": sorted(samples)[int(0.95 * len(samples))],
-            "comparisons": result.get("matching", {}).get("comparisons", 0),
+            "comparisons": int(comparisons),
         }
+    report["repeats"] = len(samples)
     if args.compare_baseline:
         baseline = json.loads(args.compare_baseline.read_text())["measurements"]
+        medians = [baseline[name]["p50_ms"] for name in ["count", "literal"]]
+        if any(
+            type(value) not in (int, float) or not 0 <= value < float("inf") for value in medians
+        ):
+            raise ValueError("Baseline medians must be finite nonnegative numbers")
         report["literal_regression_budget"] = {
-            name: max(50.0, baseline[name]["p50_ms"] * 3) for name in ["count", "literal"]
+            name: max(50.0, float(value) * 3)
+            for name, value in zip(["count", "literal"], medians, strict=True)
         }
         report["literal_regression_pass"] = all(
             report["measurements"][name]["p50_ms"] <= bound

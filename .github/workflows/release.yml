@@ -41,7 +41,7 @@ jobs:
             dist/*
             SHA256SUMS
             scripts/smoke.py
-            docs/evidence/sbom.json
+            reports/sbom.json
           retention-days: 30
   testpypi:
     needs: build

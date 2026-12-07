@@ -58,8 +58,8 @@ xp-libs-analytics = "xp_libs_analytics.mcp.server:main"
 packages = ["src/xp_libs_analytics"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src/", "evals/", "skills/", "examples/", "tests/", "scripts/", "docs/", ".github/", "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "SECURITY.md", "CONTRIBUTING.md", "CHANGELOG.md", "requirements-lock.txt", ".coveragerc", "Dockerfile", ".dockerignore"]
-exclude = ["docs/evidence/", "evals/agent_skill/reports/"]
+include = ["src/", "evals/", "skills/", "examples/", "tests/", "scripts/", "docs/", ".github/", "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "SECURITY.md", "requirements-lock.txt", ".coveragerc", "Dockerfile", ".dockerignore"]
+exclude = ["reports/", "evals/agent_skill/reports/"]
 
 [tool.hatch.build.targets.wheel.force-include]
 "skills/generic-analytics" = "xp_libs_analytics/skills/generic-analytics"

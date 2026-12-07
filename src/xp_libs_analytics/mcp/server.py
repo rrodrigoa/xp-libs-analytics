@@ -1,4 +1,4 @@
-"""Backwards-compatible MCP entry point. Transport factory lives in factory.py."""
+"""MCP server factory and stdio entry point."""
 
 from .cli import main
 from .factory import _copy_registered_queries, _valid_query_key, create_server

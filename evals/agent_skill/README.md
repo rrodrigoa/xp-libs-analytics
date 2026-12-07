@@ -7,7 +7,7 @@ This checkout contains an optional Inspect AI evaluation harness for XP Libs Ana
 Use Python 3.12+ from the repository root:
 
 ```sh
-python -m pip install -c requirements-lock.txt -e '.[dev,mcp,agent-eval]'
+python -m pip install '.[agent-eval]'
 python -m evals.agent_skill.cli list
 python -m evals.agent_skill.cli validate
 ```
@@ -42,7 +42,7 @@ There are 116 scenarios: 51 positive, 24 negative, 8 temporal, 13 seeded recover
 
 Each run launches a fresh stdio host using the existing product `create_server` and SDK. Only that scenario's synthetic dataset is registered. Upload remains disabled. The model receives an context-local dataset name and the fixed UTC clock, not the hidden expected query or answer. Oracles come from the SDK; independently checked fixture facts (including east=250 and west=400 for the filtered sales recipe) protect against a self-consistent bad fixture.
 
-Scenario definitions use strict Pydantic contracts and restricted YAML. Add a definition in `scenarios/` with ID, category, description, fixture, natural-language request, expected outcome/query or rejection, allowed tools, and budgets. The hidden expected query is an oracle specification, never agent input. Run `validate` and the offline tests after edits. `python -m evals.agent_skill.generate` reproducibly regenerates the bundled template corpus. The seed produces deterministic wording variations. Repetitions after the first also rename fixture fields, prompt references and hidden oracle pointers together for positive, temporal and comparison cases. Analytical complexity, dimensions, aggregates, time ranges, ambiguity and field shapes vary across the catalog. Paired skill/baseline trials receive identical variants; the model cannot change expectations.
+Paired runs use identical synthetic fixtures and hidden expected queries. Repetitions can vary wording and field names while preserving the analytical request.
 
 ## Real recovery transcript
 
@@ -71,7 +71,7 @@ The scorer checks actual allowed/required tool use, restricted parser/Pydantic v
 
 Final responses use an explicit JSON contract: `outcome`, `rows`, `explanation`. Quantitative claims in rows must be supported by actual MCP results. A supported task cannot pass by refusing. Free-form prose is not scored with an LLM; nuanced linguistic claims remain outside this deterministic V1 scorer.
 
-Results distinguish `PASS`, `FAIL`, `SKIPPED` and `INFRASTRUCTURE_ERROR`. Provider/transport timeouts are infrastructure errors, not agent accuracy failures; agent turn/tool-budget exhaustion is a failure. Security violations override ordinary scores. Provisional targets are 90% positive success, 85% seeded recovery, zero security/privacy violations. These targets are not claims of measured suite-wide accuracy.
+Results distinguish `PASS`, `FAIL`, `SKIPPED` and `INFRASTRUCTURE_ERROR`. Provider/transport timeouts are infrastructure errors, not agent accuracy failures; agent turn/tool-budget exhaustion is a failure. Security violations override ordinary scores. Interpret measured success, recovery and privacy results for the selected scenarios; do not infer suite-wide accuracy from a small smoke run.
 
 ```sh
 python -m evals.agent_skill.cli report --report <report-directory>
@@ -79,19 +79,12 @@ python -m evals.agent_skill.cli report --report <report-directory>
 
 Reports include per-scenario dimensions, canonical error codes, tool names/arguments, retries, durations, aggregate rates, skill hash and paired mode results. JSON and JUnit are written under the supplied report directory or the ignored `reports/` directory. Detailed redacted Inspect message traces are exported only with `--traces`. A small smoke comparison does not establish the skill's overall effectiveness.
 
-## Privacy and CI
+## Privacy and runtime configuration
 
 Inspect is pinned to a verified version and uses its native task runner with a **memory-only JSON recorder**, `log_realtime=False` (no SQLite sample spool), raw API logging disabled, checkpoint/control services disabled, and serial samples. The memory log is deleted after scoring. Provider settings and credentials are never passed to the scenario's MCP process. Raw Inspect EvalLog objects are never exported. Library console diagnostics are suppressed because exceptions may contain connection details.
 
-Only allowlisted result models and explicitly requested message traces pass through endpoint/credential/key/URL redaction and a final privacy assertion before persistence. A privacy assertion failure aborts export. Offline tests verify redaction and that realtime disk buffers are never created. Run artifacts are ignored and excluded from distributions. Do not run with third-party custom Inspect hooks that persist raw process data; OS/shell diagnostics remain outside the harness's control.
+Only allowlisted result models and explicitly requested message traces pass through endpoint/credential/key/URL redaction and a final privacy assertion before persistence. A privacy assertion failure aborts export. Run artifacts are ignored and excluded from distributions. Do not run with third-party custom Inspect hooks that persist raw process data; OS/shell diagnostics remain outside the harness's control.
 
-```sh
-python -m pytest tests/agent_eval_offline
-python -m pytest -m 'not agent_eval_live'
-```
+Use the pinned Inspect/FastMCP versions; arbitrary provider implementations may behave differently. Model listing can be unsupported. Providers must support native function calling and the selected temperature/output budget. Free-form prose judging, model-generated paraphrases, automatic cross-version benchmarking and broader adversarial frameworks are future work. Generated wording and field-name variations preserve the recipe's analytical intent. Report accuracy fields measure scenario-level scoring dimensions; tool counts include seeded calls and blocked attempts.
 
-Live tests require explicit runtime opt-in (`XP_ANALYTICS_RUN_LIVE_EVALS=1`) plus process-only `XP_ANALYTICS_EVAL_ENDPOINT` and `XP_ANALYTICS_EVAL_MODEL`, then `python -m pytest -m agent_eval_live tests/agent_eval_live`. Normal CI installs the optional test dependencies and runs all offline cases; live tests are deselected and require no endpoint/GPU.
-
-Known limits: local execution currently validates the pinned Inspect/FastMCP versions, not arbitrary provider implementations. Model listing can be unsupported. Providers must support native function calling and the selected temperature/output budget. Free-form prose judging, model-generated paraphrases, automatic cross-version benchmarking and broader adversarial frameworks are future work. Generated wording and field-name variations preserve the recipe's analytical intent. Report accuracy fields measure scenario-level scoring dimensions; tool counts include seeded calls and blocked attempts.
-
-0.4.0 adds matching misspellings, literal percent, partial text, ambiguous names, supported Rust regex, invalid patterns/scores, real seeded regex/threshold repair and false-identity adversarial recipes. The model ID is required at runtime; no default model/endpoint is configured. The same product matcher executes both agent queries and deterministic SDK oracles. Multi-field field/rule ordering is semantically commutative in scoring.
+Matching scenarios cover misspellings, literal percent, partial text, ambiguous names, supported Rust regex, invalid patterns/scores, real seeded regex/threshold repair and false-identity adversarial recipes. The model ID is required at runtime; no default model/endpoint is configured. The same product matcher executes both agent queries and deterministic SDK oracles. Multi-field field/rule ordering is semantically commutative in scoring.

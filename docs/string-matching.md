@@ -1,6 +1,6 @@
 # String matching in analytics.query/v1
 
-Version 0.4.0 adds bounded string predicates to the existing named-snapshot query engine. Query source remains restricted YAML; record input and results remain JSON. Dataset registration, numeric comparisons, null/missing semantics, casts, all 20 aggregates, HAVING and temporal windows keep their existing contracts. No search call is required, and no separate search API is implemented.
+String predicates support bounded matching over named snapshots. Query source remains restricted YAML; record input and results remain JSON. Dataset registration, numeric comparisons, null/missing semantics, casts, all 20 aggregates, HAVING and temporal windows keep their existing contracts. No search call is required, and no separate search API is implemented.
 
 ## Choosing an operator
 

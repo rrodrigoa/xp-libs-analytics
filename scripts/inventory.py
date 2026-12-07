@@ -38,7 +38,7 @@ def main() -> None:
         + "\n".join(constraints)
         + "\n"
     )
-    evidence = Path("docs/evidence")
+    evidence = Path("reports")
     evidence.mkdir(parents=True, exist_ok=True)
     (evidence / "dependencies.json").write_text(json.dumps(inventory, indent=2) + "\n")
     bom = {
@@ -61,7 +61,7 @@ def main() -> None:
     notice = (
         "# Third-party notices\n\nOriginal project code and documentation are MIT licensed "
         "(see LICENSE). Dependencies retain their own licenses. This inventory covers the "
-        "complete local development/MCP environment, including optional and test tools; "
+        "optional dependencies; "
         "a core-only install has fewer dependencies. "
         "License values below are installed distribution metadata, not legal conclusions. "
         "Dependency license texts remain in the distributions' `.dist-info/licenses` "
@@ -70,7 +70,7 @@ def main() -> None:
         "Preserve the relevant license and NOTICE files if redistributing those dependencies. "
         "RapidFuzz attribution: Max Bachmann and Adam Cohen; its full MIT license remains "
         "in the dependency distribution. The CycloneDX BOM and version inventory are "
-        "under docs/evidence.\n\n"
+        "in the generated reports directory.\n\n"
         "| Distribution | Version | License metadata |\n|---|---|---|\n"
     )
     notice += "".join(

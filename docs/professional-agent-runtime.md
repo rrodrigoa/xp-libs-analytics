@@ -1,7 +1,4 @@
-# Professional analytics for AI agents — architecture and threat boundaries
-
-Version: **0.6.1**. Source baseline: 0.5.0 at `2d08573`.
-See the PR's verification evidence for measured checks and remaining operational limits.
+# Analytics integration for AI agents
 
 ## Query modes and trust
 
@@ -98,15 +95,3 @@ from xp_libs_analytics import AnalyticsEngine
 
 engine = AnalyticsEngine(tracer=trace.get_tracer("xp_libs_analytics"))
 ```
-
-## Operational maturity
-
-- Use structured metrics and evaluation traces to distinguish planning,
-  parameter validation, worker execution and presentation failures.
-- Benchmark in-process and `isolated=True` paths on Linux **and** Windows;
-  compare warm/cold p50/p95/p99 with agreed cost and memory budgets.
-- Documented 116 scenario recipes are *not* a published real-model accuracy
-  claim; release-gate real-model tests on known endpoints before production.
-- For durable multi-process result stores, live streams, joins or large-scale
-  historical datasets, create a separately designed hosting/storage contract.
-  Do not silently widen this embedded library's snapshot semantics.

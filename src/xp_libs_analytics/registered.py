@@ -1,4 +1,4 @@
-"""Backward-compatible import surface; implementations live in focused packages."""
+"""Public imports for parameterized query definitions."""
 
 from xp_libs_analytics.queries.definitions import (
     ParameterizedYamlQuery,

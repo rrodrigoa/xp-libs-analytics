@@ -1,4 +1,4 @@
-"""Backward-compatible import surface; implementations live in focused packages."""
+"""Public imports for dataset semantic metadata."""
 
 from xp_libs_analytics.datasets.metadata import (
     DatasetMetadata,

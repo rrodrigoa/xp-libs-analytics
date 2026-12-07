@@ -1,4 +1,4 @@
-"""Backward-compatible import surface; implementations live in focused packages."""
+"""Public imports for registered query discovery."""
 
 from xp_libs_analytics.queries.catalog import (
     QueryImplementation,

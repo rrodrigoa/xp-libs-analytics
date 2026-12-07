@@ -19,7 +19,7 @@ from xp_libs_analytics import AnalyticsEngine, Limits
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--output", type=Path, default=Path("docs/evidence/benchmarks.json"))
+    parser.add_argument("--output", type=Path, default=Path("reports/benchmarks.json"))
     parser.add_argument("--repeats", type=int, default=9)
     args = parser.parse_args()
     process = psutil.Process()

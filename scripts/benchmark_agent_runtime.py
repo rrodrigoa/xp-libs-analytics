@@ -1,4 +1,4 @@
-"""Comparable per-path performance measurements for release candidates.
+"""Measure query-path performance over synthetic records.
 
 This runs against synthetic data and records p50/p95 for YAML, typed and native
 execution with the full SDK lifecycle. It is not a load-test or hosted MCP SLO.
@@ -66,7 +66,7 @@ def main() -> None:
             if outcome.get("status") != "OK" or outcome.get("rows") != [
                 {"count": args.rows // 10 * 7 + sum(i % 10 >= 3 for i in range(args.rows % 10))}
             ]:
-                raise RuntimeError(f"Benchmark query failed: {name}, {outcome}")
+                raise RuntimeError(f"Benchmark query failed: {name}")
             if index:
                 samples.append(elapsed)
         results.append(

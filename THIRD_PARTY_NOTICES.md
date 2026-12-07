@@ -1,8 +1,8 @@
 # Third-party notices
 
-Original project code and documentation are MIT licensed (see LICENSE). Dependencies retain their own licenses. This inventory covers the complete local development/MCP environment, including optional and test tools; a core-only install has fewer dependencies. License values below are installed distribution metadata, not legal conclusions. Dependency license texts remain in the distributions' `.dist-info/licenses` or upstream source distributions. Vendored code is not copied into this product.
+Original project code and documentation are MIT licensed (see LICENSE). Dependencies retain their own licenses. This inventory includes optional dependencies; a core-only install has fewer dependencies. License values below are distribution metadata, not legal conclusions. Dependency license texts remain in the distributions' `.dist-info/licenses` or upstream source distributions. Vendored code is not copied into this product.
 
-Polars, Pydantic and RapidFuzz use MIT; PyYAML uses MIT; FastMCP uses Apache-2.0. Preserve the relevant license and NOTICE files if redistributing those dependencies. RapidFuzz attribution: Max Bachmann and Adam Cohen; its full MIT license remains in the dependency distribution. The CycloneDX BOM and version inventory are under docs/evidence.
+Polars, Pydantic and RapidFuzz use MIT; PyYAML uses MIT; FastMCP uses Apache-2.0. Preserve the relevant license and NOTICE files if redistributing those dependencies. RapidFuzz attribution: Max Bachmann and Adam Cohen; its full MIT license remains in the dependency distribution.
 
 | Distribution | Version | License metadata |
 |---|---|---|

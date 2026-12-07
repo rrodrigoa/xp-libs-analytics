@@ -104,7 +104,7 @@ def main():
         )
         receiver.close()
         process.close()
-    path = Path(f"docs/evidence/resource-probes-{version('xp-libs-analytics')}.json")
+    path = Path(f"reports/resource-probes-{version('xp-libs-analytics')}.json")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(results, indent=2) + "\n")
     print(json.dumps(results, indent=2))

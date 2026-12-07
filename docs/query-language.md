@@ -279,28 +279,12 @@ Public query issues use `QUERY_*`, data shape issues `DATA_*`, record ingestion 
 
 `NO_DATA` means zero matching valid observations; this is not an error. `INSUFFICIENT_DATA` means data exists but a configured minimum evidence requirement was not met; metadata explains the basis. An unknown expected sampling cadence means coverage is `UNKNOWN`, not zero or 100%. Snapshot queries should identify which rows were admitted, excluded, malformed, missing, cast-invalid and aggregated, allowing totals to reconcile.
 
-## 7. YAML authoring / Pydantic schema compatibility policy
+## Query schema
 
-- Pydantic model names/types and `model_json_schema()` snapshots are committed and compared on PRs.
-- `analytics.query/v1` YAML cannot silently change operator meaning, error code semantics, timestamp boundaries or serialization. Additive optional properties are reviewed; breaking changes require `v2` and migration docs.
-- Use discriminated unions for `op` and `type`, `ConfigDict(extra='forbid', strict=True)`, explicit types for scalar values, and limits at model + semantic levels.
-- Pydantic-derived JSON Schema documents the **post-YAML-parsing AST**, not the YAML tool wire argument; the skill and YAML examples teach agents the authoring format. JSON Schema supplied to LLMs assists planning, but real security rules stay server-side. Even a valid schema can't grant access to a dataset or reveal an unauthorized field.
-- Validate every `.yaml` under `examples/queries/`: bounded strict YAML parser → `AnalyticsQuery.model_validate` → semantic validation against authorized named synthetic snapshots. Do not call `model_validate_json` for YAML. Invalid examples fail CI. Canonical runtime errors preserve YAML locations (line/column) and Pydantic field paths.
+Use `engine.capabilities()` or `analytics_capabilities` to obtain the typed AST JSON Schema.
+It describes the parsed query; MCP query tools accept YAML text. Valid syntax does
+not grant access to private datasets or fields.
 
-## 8. Operator-to-Polars mapping guidance (not agent-facing)
-
-- Filter leaves → `pl.col(colid)` comparisons, `.is_in`, `.is_null`, `.str.contains(..., literal=True)` if supported by pinned version or `.str.contains` with safely escaped literal, `.str.starts_with`, `.str.ends_with`.
-- Missing predicates → separate source-presence bitmap/column per referenced field; do **not** map `is_missing` to `.is_null()`.
-- Count → `pl.len()`; non-null → `.count()`; null vs missing → separate raw-null flags/presence; exact distinct → `.drop_nulls().n_unique()` with cardinality check.
-- Quantiles → `.quantile(q, interpolation='linear')`; sample stdev/var → Polars equivalent with ddof=1, pinned version verified.
-- Conditional counts → `when(predicate).then(1).otherwise(0).sum()` or equivalent Boolean `fill_null(False).cast(Int64).sum()`.
-- Conditional mean/sum → null out invalid or nonmatching samples; ratio numerator/denominator must use the **same** non-null eligibility filter.
-- Time grouping → lazy or eager `group_by_dynamic(index_column=..., every=..., period=..., group_by=..., closed='left', label='left', start_by='window')` with explicit UTC alignment and boundaries verified against reference oracle; APIs are version dependent; confirm exact pinned version.
-- HAVING/sort → expressions using approved output alias map only. Keep internal ids opaque to avoid injection or name collisions.
-- Prefer lazy execution and projection/filter pushdown before materialization where possible, but JSON records supplied in memory are already parsed; do not claim zero-copy for all formats.
-
-The backend uses bounded native integer-range expansion for epoch-aligned window membership. Operator semantics are verified against an independent Python oracle; changes require versioned contract review.
-
-## String matching extension (0.4.0)
+## String matching
 
 The [complete matching contract](string-matching.md) defines normalization, raw-value disclosure, bounded candidate/scoring work, diagnostics scope and all new errors. Source predicates are shared between filters and every conditional aggregate; HAVING remains aggregate-output aliases only. Matching does not infer entities. Snapshot registry and temporal semantics remain unchanged. analytics://string-matching/v1 exposes the same product reference through MCP.

@@ -1,29 +1,49 @@
-# End-to-end security review for V1
+# Safe hosting and data handling
 
-XP Libs Analytics executes bounded snapshot queries over JSON records. The host controls which records enter the engine, which context handles each request, and what that context can read. YAML expresses the query. The Python SDK enforces the same query contract for direct callers and callers using the optional MCP adapter.
+The trusted host chooses admitted records, execution context, principal, scopes,
+field permissions and limits. Agent tool arguments cannot choose an identity,
+read arbitrary files, fetch network sources or supply executable expressions.
 
-```text
-Trusted host ── records ──► bounded admission ──► immutable snapshot
-     │                                                  │
-     └──────── context, permissions and limits ───┐     │
-                                                   ▼     ▼
-Caller ── YAML via SDK or MCP ──► parse and type ──► authorize and plan
-                                                          │
-                                                    approved plan
-                                                          ▼
-Caller ◄── bounded JSON or coded error ◄──────────── execute
-```
+## Inputs and authorization
 
-The review covers these boundaries from admission through response, as well as tool and release permissions. Executed tests and OS probes are recorded in [verification evidence](evidence/verification.md).
+Restricted YAML accepts one bounded mapping document. Tags, directives, aliases,
+anchors, merge keys and duplicate keys are rejected. Strict models reject
+unknown properties. Validation, explanation and execution check current dataset
+and field permissions. Dataset discovery returns authorized metadata without
+record samples. Keep sensitive values out of host-written semantic descriptions.
 
-- YAML is byte/event/depth/node/collection/scalar bounded before construction. Tags, directives, anchors, aliases, merges and duplicate keys are rejected. Scalar resolvers are isolated from global PyYAML behavior. Query keys cannot introduce SQL, code, plugins, host paths or network sources.
-- Strict disjoint AST variants forbid unused and unknown fields. Public errors use only the packaged catalog. Invalid unknown-key locations are redacted; parser excerpts, records and backend exception strings are never returned.
-- Snapshots copy admitted records, preserve missing versus null and examine all rows for typing/casts. Integer precision/overflow and nonfinite results are checked. Opaque internal column names prevent output alias collisions. Casting precedes WHERE and cannot bypass field permissions.
-- Ownership is enforced for dataset discovery, description, query validation, planning, execution, and unregistering. Hidden and nonexistent paths are indistinguishable for field-restricted principals. Dataset names outside the current context are indistinguishable from unknown names. The engine applies the host's current policy without mutating shared request authority.
-- Input bytes, rows, paths, record size, recursion, store bytes, handle count, result bytes, groups, distinct cardinality, windows, overlap and expanded rows have explicit budgets. Quotas/concurrency are shared by owner across SDK views of the same store. A low result limit cannot bypass planning.
-- Workers have OS CPU/memory ceilings and parent-enforced deadlines; native abort/pipe loss returns a canonical error. Windows Job Object and POSIX rlimit adapters have fail-closed API tests. OS probes demonstrate memory denial and CPU termination; host/container restrictions remain necessary for host-side admission and egress.
-- Default MCP local identity follows launcher authority under modern per-request connections. Default HTTP data operations fail closed. Authenticated remote hosting requires a trusted resolver and transport authentication; this package does not claim to configure an identity provider. Upload is disabled by default. Resource names are an allowlist, with no caller filesystem routing.
-- Observability hooks contain only IDs/hashes/status/timing, never records, query text or field values. Hook failures cannot change query outcomes. The package performs no default payload logging.
-- CI does not use `pull_request_target`. Actions are commit-pinned. Only protected release jobs have OIDC write authority; TestPyPI promotion compares wheel bytes and checks hashes before PyPI. Account-level protection still requires maintainers.
+Snapshots copy admitted JSON and distinguish absent fields from explicit null.
+Each query uses one immutable revision. Replacing or removing a binding blocks
+new resolution while active executions retain their pinned snapshot. Store,
+owner, query and response limits bound memory and work.
 
-The evidence for this review comes from source inspection and local tests. The deterministic agent suite verifies tool workflows and result handling. Live model accuracy, internet-facing authentication deployments, and independent penetration testing fall outside this review. Exact decimal arithmetic, continuous queries, and multi-input execution fall outside V1.
+## Process and transport controls
+
+Use `AnalyticsEngine(isolated=True)` for process isolation. Workers have a wall
+deadline, CPU ceiling and absolute memory limit. Parsing and admission remain in
+the host process. Process limits do not restrict filesystem or network access;
+use containers or OS sandboxing when running privileged native transformations.
+
+Local stdio inherits launcher authority. For remote access configure FastMCP
+transport authentication and a trusted principal or context resolver. The
+default server denies HTTP data operations without a resolver. Upload is disabled
+by default. Resource names are read-only and allowlisted.
+
+Registered native Polars functions and Pydantic validators are trusted Python
+code. Approve them in the host; never construct them from request arguments.
+Generated tool schemas are globally visible, so enable a shared generated
+catalog only when all principals may see its names and descriptions.
+
+## Results and diagnostics
+
+Public errors use canonical messages and safe locations instead of raw parser
+or backend exceptions. The SDK performs no default payload logging. Host telemetry
+callbacks should retain only permitted IDs, hashes, status and timing.
+
+Matching diagnostics redact raw values by default. Raw values require both host
+policy and per-field permission. Similarity and HMAC references do not prove
+identity. A receipt records execution provenance; it is not a signature or an
+independent proof that a business interpretation is correct.
+
+See [security reporting](../SECURITY.md), [query syntax](yaml-security.md),
+[matching diagnostics](string-matching.md) and [agent integration](professional-agent-runtime.md).

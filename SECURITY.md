@@ -1,15 +1,13 @@
-# Security Policy
+# Security and vulnerability reporting
 
-XP Libs Analytics executes analytical queries over potentially sensitive JSON records. Vulnerability reports should use synthetic records and omit secrets, access tokens, personal information, private schema, and cross-context dataset metadata.
+When reporting a vulnerability, use synthetic records and omit credentials,
+personal information, private schema and other contexts' dataset metadata.
+Use the repository's private security advisory form under Security → Advisories
+→ Report a vulnerability when private reporting is available.
 
-## Reporting vulnerabilities
+For safe operation, configure authenticated principals, field permissions and
+resource limits in the trusted host. Use process isolation and additional OS or
+container restrictions as appropriate. See [safe hosting](docs/security-review.md).
 
-Use the repository's private security advisory form (Security → Advisories → Report a vulnerability) when private reporting is available.
-
-## Supported versions
-
-Security fixes are distributed as new package versions. The [changelog](CHANGELOG.md) records version-specific changes.
-
-## Threat model priorities
-
-The library's threat model covers cross-context name resolution, snapshot identity, untrusted tool input, resource exhaustion, type and cast handling, metadata disclosure, dependency and package integrity, and unauthorized output. See the [end-to-end security review](docs/security-review.md) for controls and test evidence.
+Security fixes are distributed as new package versions. Install a supported
+current version and review its public SDK and query contracts before deployment.

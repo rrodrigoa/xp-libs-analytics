@@ -22,7 +22,7 @@ def main():
         except URLError:
             status = "unreachable"
         results["indexes"][host] = status
-    path = Path("docs/evidence/index-presence.json")
+    path = Path("reports/index-presence.json")
     path.write_text(json.dumps(results, indent=2) + "\n")
     print(json.dumps(results))
 

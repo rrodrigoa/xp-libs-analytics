@@ -1,4 +1,4 @@
-"""Offline, dependency-light contract verification for release preparation.
+"""Check metadata, authorization, query binding and result continuation.
 
 Run from a checkout after installing the project. This script deliberately does
 not execute Polars workloads; the CI pytest matrix covers those workloads.

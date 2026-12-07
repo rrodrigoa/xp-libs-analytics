@@ -1,7 +1,4 @@
-"""Public immutable query AST API; implementation grouped by responsibility.
-
-Import compatibility is retained for analytics.query/v1 consumers.
-"""
+"""Public immutable analytics.query/v1 query models."""
 
 from xp_libs_analytics.matching.models import (
     FuzzyPredicate,

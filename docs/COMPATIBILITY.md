@@ -1,52 +1,44 @@
-# Compatibility and versioning
+# Public API contracts
 
-XP Libs Analytics follows semantic versioning for public SDK, tool and packaged
-resource contracts. Version **0.6.0** modernizes the architecture and registered
-agent runtime relative to the published 0.5.0 baseline.
-Do not attempt to republish 0.5.0 under changed bytes.
+The Python SDK supports Python 3.12 and later. Install the `mcp` extra only when
+using the bundled FastMCP adapter. Core queries do not require FastMCP, Inspect AI,
+OpenAI or an OpenTelemetry SDK.
 
-## Stable surfaces
+## Query and result formats
 
-- `analytics.query/v1` is the declarative AST contract; new expressions require
-  an explicit version/compatibility review. Restricted YAML is one authoring
-  format, not the AST or the native Polars API.
-- `analytics.result/v1` remains the result/error envelope. 0.6.0 adds optional
-  `receipt`, and `pagination` only for explicitly enabled registered MCP paging.
-  Existing keys are not renamed or removed.
-- Existing `query_yaml`, `query_typed`, `query_parameterized`, `query_polars`,
-  `register_records`, `replace_records` and `create_server` invocations remain
-  accepted. New keyword arguments are optional.
-- Existing registered definitions (`str`, `AnalyticsQuery`,
-  `ParameterizedYamlQuery`, `PolarsQuery`) remain supported. A metadata wrapper
-  (`RegisteredQuerySpec`) is available for versioned descriptions.
-- Python 3.12+ remains supported; run the Linux/Windows 3.12–3.14 CI matrix.
-- FastMCP is optional. The package must import and provide SDK functionality
-  without FastMCP, Inspect AI, OpenAI, or an OpenTelemetry SDK installed.
+`analytics.query/v1` defines the typed query AST. Restricted YAML is an authoring
+format for that AST. Obtain its JSON Schema with `engine.capabilities()` or the
+`analytics_capabilities` tool. See [query syntax](query-language.md).
 
-## Security-sensitive semantic changes
+`analytics.result/v1` contains status, rows, column types, truncation, quality
+evidence and structured errors. Successful executions also include a provenance
+receipt. Optional registered-result paging adds pagination metadata; it only
+pages rows already computed within the original query limits.
 
-- Registered-query discovery now denies queries whose datasets or referenced
-  input fields the current principal cannot read. This means a previously
-  visible catalog key may no longer be discoverable after access revocation.
-- Malformed/unresolvable fixed definitions are deliberately not discoverable.
-  This can change the error for a malformed *registered* query to the opaque
-  `ACCESS_DENIED` rather than exposing a parser-specific error.
-- `generated_tools=True` with a hosted per-principal resolver now requires
-  `shared_generated_catalog=True`, explicitly accepting globally enumerated
-  tool names/descriptions. Prefer generic key discovery for shared tenants.
-- A registered native Polars query invoked through a hosted resolver must use
-  `AnalyticsEngine(isolated=True)`; trusted local SDK and launcher-hosted
-  process calls preserve existing behavior.
-- `ParameterizedYamlQuery` entries are compiled/checked at MCP registration.
-  Unregistered direct SDK calls keep their original per-invocation validation.
-- `replace_records` without `metadata` clears prior semantic metadata because
-  schema contents may have changed; explicitly pass updated metadata to retain.
+## SDK calls and imports
 
-## Deployment recommendations
+Import `AnalyticsEngine`, `AnalyticsQuery`, `ParameterizedYamlQuery`, `PolarsQuery`,
+`RegisteredQuerySpec`, `DatasetMetadata`, `SemanticField`, `Limits` and `Principal`
+from `xp_libs_analytics`. Import `create_server` from
+`xp_libs_analytics.mcp.server`.
 
-Keep `v*` release tags immutable. Existing TestPyPI/PyPI Trusted Publishers
-and optional production-reviewer policies are configured at the account level.
-Use a new final version and matching Git tag after validation.
-Review Python lock and FastMCP compatibility before publishing; verify both
-wheel and sdist. Any response-contract breaking change should use
-`analytics.result/v2` rather than changing V1 silently.
+Use `query_yaml`, `query_typed`, `query_parameterized` or `query_polars` for
+execution. Register and replace named snapshots with `register_records` and
+`replace_records`. Existing module imports such as `xp_libs_analytics.registry`
+and `xp_libs_analytics.registered` expose the same implementations.
+
+## Registered-query access
+
+- Discovery and execution recheck the current principal, dataset snapshot and
+  source-field permissions. Missing, malformed or unauthorized registered
+  definitions return opaque `ACCESS_DENIED` errors.
+- Generated tool names and descriptions are global to a server. With a hosted
+  resolver, `generated_tools=True` requires `shared_generated_catalog=True`.
+  Enable it only when every principal may see those names and descriptions.
+- Hosted native queries require `AnalyticsEngine(isolated=True)` and importable
+  host-approved transformations. MCP arguments never contain Python code.
+- Replacement without `metadata` clears previous semantic descriptions; pass
+  updated metadata explicitly when publishing a new snapshot.
+
+See [registered queries](registered-queries.md), [agent integration](professional-agent-runtime.md)
+and [errors and recovery](errors.md).

@@ -4,7 +4,7 @@ A Python library for bounded, in-memory snapshot analytics over JSON records wit
 
 Python 3.12+ · MIT · Import: `xp_libs_analytics` · Distribution: `xp-libs-analytics`
 
-The distribution uses hyphens for package indexes and `pip`; Python imports use underscores because hyphens are not valid identifiers. The previous `agent_analytics` import and `agent-analytics-mcp` distribution/command have been replaced.
+The distribution uses hyphens for package indexes and `pip`; Python imports use underscores because hyphens are not valid identifiers.
 
 ## Install and run
 
@@ -96,7 +96,7 @@ options:
   matching_details: {include: true, top_values: 5, include_raw_values: false}
 ```
 
-Discover paths before authoring this query. Every eligible distinct fuzzy candidate is evaluated within host budgets; limit/top_values never approximate an aggregate. A record contributes once even when multiple fields/rules match. Diagnostics are redacted by default; raw display requires host and field permissions. Similarity does not infer identities, merge people or expand nicknames. All new predicates also work in conditional aggregates and with existing grouping, HAVING and windows. Examples 18–28 are runnable against synthetic matching data. RapidFuzz is a required MIT-licensed core dependency; FastMCP and Inspect AI remain optional.
+Discover paths before authoring this query. Every eligible distinct fuzzy candidate is evaluated within host budgets; limit/top_values never approximate an aggregate. A record contributes once even when multiple fields/rules match. Diagnostics are redacted by default; raw display requires host and field permissions. Similarity does not infer identities, merge people or expand nicknames. All matching predicates also work in conditional aggregates and with existing grouping, HAVING and windows. Examples 18–28 are runnable against synthetic matching data. RapidFuzz is a required MIT-licensed core dependency; FastMCP and Inspect AI remain optional.
 
 Regex/fuzzy and requested matching diagnostics automatically use the bounded worker by default. Keep the documented Windows __main__ guard. Trusted benchmarking can explicitly disable force_matching_isolation; untrusted hosts should retain it. No search API or separate matching tools are needed.
 
@@ -104,7 +104,7 @@ Regex/fuzzy and requested matching diagnostics automatically use the bounded wor
 
 Defaults are declared in `Limits` and returned by `engine.capabilities()`: 8 MiB input, 100,000 rows, 256 paths, depth 12, 128 KiB per record, eight named bindings per context and eight active snapshots per principal in a shared store, 64 MiB admitted storage per store, 900-second leases, 64 KiB YAML, 10,000 groups/windows/distinct values, overlap at most 12, 500 result rows and 1 MiB results. Queries share owner quotas within a store (120/minute, two concurrent executions). Hosts may tighten limits; requests cannot change them.
 
-The default SDK runs inside a **trusted host process**. Use `AnalyticsEngine(isolated=True)` for untrusted execution: a fresh worker has a 15-second wall deadline, CPU ceiling and 1 GiB absolute memory ceiling (POSIX address-space rlimits / Windows Job Object commit limits). Linux Polars needs native virtual mappings beyond 512 MiB even for small numeric queries; measured additional RSS is much lower. Use a `__main__` guard around executable application entry points on Windows. Parsing and bounded snapshot admission remain in the host process. Containers additionally control network/filesystem privileges; see [security](SECURITY.md) and [architecture](docs/architecture.md).
+The default SDK runs inside a **trusted host process**. Use `AnalyticsEngine(isolated=True)` for untrusted execution: a fresh worker has a 15-second wall deadline, CPU ceiling and 1 GiB absolute memory ceiling (POSIX address-space rlimits / Windows Job Object commit limits). Linux Polars needs native virtual mappings beyond 512 MiB even for small numeric queries. Use a `__main__` guard around executable application entry points on Windows. Parsing and bounded snapshot admission remain in the host process. Containers additionally control network/filesystem privileges; see [security](SECURITY.md) and [architecture](docs/architecture.md).
 
 V1 evaluates one snapshot per query. It rejects joins, unions, continuous queries, external sources/sinks, SQL, UDFs, unbounded regex and executable expressions. Dense windows are supported only without grouping, with a bounded grid. In-flight executions keep their admitted snapshot; unregister blocks subsequent name resolution. Foreign-context names and unknown names receive the same unknown-name error. Scope failures receive ACCESS_DENIED.
 
@@ -181,45 +181,13 @@ and can retrieve the input schema with `analytics_describe_query`. Set
 with named arguments. See [registered query configuration](docs/registered-queries.md)
 and run `python -m examples.registered_queries` for an end-to-end example.
 
-## Architecture and developer entry points
+## Registered query metadata and result pages
 
-The project uses a cohesive Python `src/` layout. Core query models, bounded ingestion,
-snapshot registry, registered query definitions, execution lifecycle, and MCP
-transport are separated into responsibility-owned modules. Public imports and
-versioned query/result contracts remain compatible; previous root-level modules
-are explicit reexport facades. See [package boundaries](docs/architecture-layout.md),
-[agent engineering contract](AGENTS.md), and the
-[final Codex handoff](CODEX_FINAL_VERIFICATION.md).
-
-## Development and evidence
-
-Optional real-model evaluations use Inspect AI and the actual MCP adapter. From this checkout, install `python -m pip install -e '.[dev,mcp,agent-eval]'`, then run `python -m evals.agent_skill.cli validate`. Live evaluation accepts the model connection only at execution time; see [evaluation usage](evals/agent_skill/README.md). Normal CI runs offline evaluator tests and excludes live model tests.
-
-```sh
-python -m pip install -c requirements-lock.txt -e '.[dev,mcp,agent-eval]'
-ruff check .
-ruff format --check .
-mypy src/xp_libs_analytics
-pytest --cov=xp_libs_analytics --cov=evals.agent_skill --cov-branch --cov-report=json --cov-report=xml --cov-fail-under=90
-python scripts/check_critical_coverage.py coverage.json
-python examples/run_examples.py --all
-python scripts/resource_probe.py
-python scripts/benchmark.py
-python -m build
-python -m twine check dist/*
-```
-
-[Verification evidence](docs/evidence/verification.md) records actual local tests, coverage, benchmarks, audit and build hashes. GitHub checks, protected environments and TestPyPI/PyPI publication require maintainer configuration; this checkout makes no publication claim. See [releasing](docs/releasing.md).
-
-## 0.6: professional agent integration
-
-Version 0.6 adds host-authored field meanings/units, versioned
+Configure host-authored field meanings/units, versioned
 registered-query descriptions, authorization-filtered MCP catalog discovery,
 compact execution receipts, optional result-page continuations and timing
-instrumentation. The independently published `0.5.0` package does not contain
-these additions. See [professional agent runtime](docs/professional-agent-runtime.md),
-[compatibility](docs/COMPATIBILITY.md) and
-[agent release gates](docs/agent-release-gates.md).
+instrumentation. See [professional agent runtime](docs/professional-agent-runtime.md),
+[API contracts](docs/COMPATIBILITY.md).
 
 Registered-query example:
 

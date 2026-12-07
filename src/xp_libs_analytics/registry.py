@@ -1,4 +1,4 @@
-"""Backward-compatible import surface; implementations live in focused packages."""
+"""Public imports for named dataset snapshots."""
 
 from xp_libs_analytics.datasets.registry import (
     DatasetInfo,

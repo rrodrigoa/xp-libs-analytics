@@ -35,14 +35,14 @@ Each query is a complete document. `dataset.name: example_data` selects the logi
 
 The fixed events fixture has 12 records, 10 numeric `/value` observations, one explicit null and one missing value. Region `west` has six records and five valid values. There are four error-status records, three with valid values; their average is 140. The fraction of valid `/value` observations greater than 100 is 0.3. The fixed tumbling-window counts are 5, 3, 1, 1, 1, 1. Mixed-types cast mean is 7.25.
 
-Tests verify these facts and run every example through the SDK and a real FastMCP Client. Absolute-time examples are deterministic. Relative time uses the actual server clock and can correctly yield `NO_DATA`; tests inject a fixed UTC clock. Empty results do not imply healthy/zero measurements. Overlapping windows reuse source observations.
+Absolute-time examples are deterministic. Relative time uses the actual server clock and can correctly yield `NO_DATA`; a host can inject a fixed UTC clock for reproducible results. Empty results do not imply healthy/zero measurements. Overlapping windows reuse source observations.
 
 MCP clients read `analytics://skill/generic-analytics`, list context-local dataset names, describe a selected name, author YAML, validate, optionally explain, execute, interpret evidence and unregister only when permitted. Resources `analytics://examples/index` and `analytics://examples/<filename.yaml>` contain the same allowlisted queries. No resource accepts a user filesystem path.
 
 
-## Matching examples (0.4.0)
+## Matching examples
 
-The matching fixture has 28 synthetic records, two services, explicit null/missing name paths, distinct fictional actors sharing Peter, Unicode forms, metacharacters and a record at the excluded 10:10 UTC boundary. It is the same dataset as tests/fixtures/matching_events.jsonl. Identity is never inferred.
+The matching fixture has 28 synthetic records, two services, explicit null/missing name paths, distinct fictional actors sharing Peter, Unicode forms, metacharacters and a record at the excluded 10:10 UTC boundary. Identity is never inferred.
 
 | Example | Expected aggregate over the bundled fixture |
 |---|---|

@@ -21,5 +21,4 @@ evals/agent_skill/reports/*
 .env
 .env.*
 !.env.example
-docs/evidence/*.xml
-docs/evidence/*.txt
+reports/

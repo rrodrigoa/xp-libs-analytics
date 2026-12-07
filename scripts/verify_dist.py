@@ -63,7 +63,7 @@ def main():
                     "fresh_install": "passed",
                 }
             )
-    target = root / f"docs/evidence/distributions-{version}.json"
+    target = root / f"reports/distributions-{version}.json"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(report, indent=2) + "\n")
 

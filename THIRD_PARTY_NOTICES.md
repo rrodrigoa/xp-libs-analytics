@@ -47,7 +47,7 @@ Polars, Pydantic and RapidFuzz use MIT; PyYAML uses MIT; FastMCP uses Apache-2.0
 | fastapi | 0.162.0 | MIT |
 | fastmcp | 4.1.6 | Apache-2.0 |
 | fastmcp-slim | 4.1.6 | Apache-2.0 |
-| filelock | 4.2.9 | MIT |
+| filelock | 4.3.0 | MIT |
 | frozenlist | 1.8.0 | Apache-2.0 |
 | fsspec | 2026.6.0 | BSD-3-Clause |
 | griffelib | 2.4.1 | ISC |
@@ -146,7 +146,7 @@ Polars, Pydantic and RapidFuzz use MIT; PyYAML uses MIT; FastMCP uses Apache-2.0
 | ruff | 0.17.4 | MIT |
 | s3fs | 2026.6.0 | BSD License |
 | s3transfer | 0.19.3 | Apache Software License |
-| semver | 3.1.0 | BSD License |
+| semver | 3.1.3 | BSD License |
 | shortuuid | 1.0.13 | BSD License |
 | six | 1.17.0 | MIT License |
 | sniffio | 1.3.1 | MIT License |

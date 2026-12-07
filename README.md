@@ -8,6 +8,13 @@ The distribution uses hyphens for package indexes and `pip`; Python imports use 
 
 ## Install and run
 
+From PyPI (Python 3.12+):
+
+```sh
+python -m pip install xp-libs-analytics==0.6.0
+python -m pip install 'xp-libs-analytics[mcp]==0.6.0'  # optional MCP adapter
+```
+
 From this checkout:
 
 ```sh
@@ -204,9 +211,9 @@ python -m twine check dist/*
 
 [Verification evidence](docs/evidence/verification.md) records actual local tests, coverage, benchmarks, audit and build hashes. GitHub checks, protected environments and TestPyPI/PyPI publication require maintainer configuration; this checkout makes no publication claim. See [releasing](docs/releasing.md).
 
-## 0.6 development: professional agent integration
+## 0.6: professional agent integration
 
-The source candidate adds host-authored field meanings/units, versioned
+Version 0.6 adds host-authored field meanings/units, versioned
 registered-query descriptions, authorization-filtered MCP catalog discovery,
 compact execution receipts, optional result-page continuations and timing
 instrumentation. The independently published `0.5.0` package does not contain
@@ -214,10 +221,12 @@ these additions. See [professional agent runtime](docs/professional-agent-runtim
 [compatibility](docs/COMPATIBILITY.md) and
 [agent release gates](docs/agent-release-gates.md).
 
-New source API sketch:
+Registered-query example:
 
 ```python
-from xp_libs_analytics import AnalyticsEngine, RegisteredQuerySpec
+from pydantic import BaseModel, Field
+
+from xp_libs_analytics import AnalyticsEngine, ParameterizedYamlQuery, RegisteredQuerySpec
 from xp_libs_analytics.mcp.server import create_server
 
 engine = AnalyticsEngine()
@@ -230,7 +239,19 @@ engine.register_records(
     },
 )
 
-# YAML_COUNT = host-defined ParameterizedYamlQuery from the 0.5 API
+
+class Parameters(BaseModel):
+    minimum: int = Field(default=3, ge=0, le=100)
+
+
+YAML_COUNT = ParameterizedYamlQuery(
+    """version: analytics.query/v1
+dataset: {name: observations}
+filters: [{field: /value, op: gte, value: {$param: minimum}}]
+aggregations: [{op: count, as: count}]
+""",
+    Parameters,
+)
 server = create_server(
     engine,
     registered_queries={

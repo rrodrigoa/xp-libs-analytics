@@ -1,8 +1,8 @@
 # Compatibility and versioning
 
 XP Libs Analytics follows semantic versioning for public SDK, tool and packaged
-resource contracts. This source ZIP is a **0.6.0.dev0 development candidate**;
-0.5.0 is the last verified published release in the baseline GitHub repository.
+resource contracts. Version **0.6.0** modernizes the architecture and registered
+agent runtime relative to the published 0.5.0 baseline.
 Do not attempt to republish 0.5.0 under changed bytes.
 
 ## Stable surfaces
@@ -46,7 +46,7 @@ Do not attempt to republish 0.5.0 under changed bytes.
 
 Keep `v*` release tags immutable. Existing TestPyPI/PyPI Trusted Publishers
 and optional production-reviewer policies are configured at the account level.
-Use a new final version (`0.6.0` only after validation) and matching Git tag.
+Use a new final version and matching Git tag after validation.
 Review Python lock and FastMCP compatibility before publishing; verify both
 wheel and sdist. Any response-contract breaking change should use
 `analytics.result/v2` rather than changing V1 silently.

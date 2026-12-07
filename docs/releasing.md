@@ -1,6 +1,8 @@
 # Build and release operations
 
-This checkout is a local build. GitHub protection, index ownership, Trusted Publishers and public publication are not configured here.
+Releases use the GitHub Actions `Release` workflow and the existing
+`xp-libs-analytics` project on PyPI and TestPyPI. Account-level protection and
+Trusted Publisher settings are maintained by the repository owner.
 
 Use Python 3.12+ and reviewed dependency constraints. Run README checks, resource probes, audit and inventory. Build wheel/sdist once with `python -m build`; run `twine check`; install each in a fresh environment and execute `scripts/smoke.py` and CLI help. Verify optional MCP separately. Preserve MIT and third-party notices.
 
@@ -12,12 +14,18 @@ The release workflow validates tag/version, runs quality gates, builds once, smo
 
 After publication, verify a fresh PyPI install, packaged resources, CLI and an actual YAML query; record release SHA/hashes. Workflow files cannot configure account protections or prove hosted CI execution. Follow the [GitHub setup checklist](GITHUB_SETUP.md) before enabling publication.
 
-## Development changes after 0.5.0
+## Version 0.6.0
 
-The 0.6.0.dev0 source candidate is not published. Do not force-push `v0.5.0` or
-attempt to replace existing PyPI distribution files. After quality and hosted
-evaluation gates are completed, bump both `pyproject.toml` and package
-`__version__` to the intended final release, commit, and push a fresh matching
-release tag. The updated release workflow also creates a GitHub Release with
-verified build artifacts **after** successful production PyPI publication.
-Follow `CODEX_FINAL_VERIFICATION.md` before publishing any release.
+The owner authorized merging and publishing 0.6.0 after completion of the OO
+modernization and deterministic verification. Both indexes were checked before
+the version promotion: 0.5.0 existed and 0.6.0 was available. Both `pyproject.toml`
+and package `__version__` declare 0.6.0. Preserve all existing tags and files.
+
+Observe the Windows/Linux × Python 3.12–3.14 test and installed-artifact matrix,
+lint/type checks, dependency audit and security checks before merging the PR.
+Create `v0.6.0` on the merged commit; the workflow independently repeats checks
+before TestPyPI → exact-artifact verification → PyPI → GitHub Release. Verify
+the published artifact hashes and install the indexed package in a fresh venv.
+See [PR #19](https://github.com/rrodrigoa/xp-libs-analytics/pull/19) for exact
+revision-bound checks and final publication links. Live-model comparisons and
+hosted-service deployment remain separate operational work.

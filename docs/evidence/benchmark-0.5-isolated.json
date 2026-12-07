@@ -1,0 +1,40 @@
+{
+  "utc": "2026-12-07T03:37:10.240340+00:00",
+  "isolated": true,
+  "ingestion_ms": 3.067,
+  "results": [
+    {
+      "path": "fixed_yaml",
+      "rows": 1000,
+      "repeats": 15,
+      "p50_ms": 1461.091,
+      "p95_ms": 1652.695,
+      "max_ms": 1705.475
+    },
+    {
+      "path": "typed",
+      "rows": 1000,
+      "repeats": 15,
+      "p50_ms": 1356.45,
+      "p95_ms": 1505.44,
+      "max_ms": 1591.236
+    },
+    {
+      "path": "parameterized_yaml",
+      "rows": 1000,
+      "repeats": 15,
+      "p50_ms": 1391.235,
+      "p95_ms": 1426.845,
+      "max_ms": 1438.617
+    },
+    {
+      "path": "native_polars",
+      "rows": 1000,
+      "repeats": 15,
+      "p50_ms": 1377.096,
+      "p95_ms": 1438.006,
+      "max_ms": 1462.554
+    }
+  ],
+  "note": "Synthetic snapshot, local host; not a production MCP performance claim"
+}

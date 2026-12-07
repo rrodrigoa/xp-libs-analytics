@@ -22,6 +22,20 @@ def count_values(frame: pl.DataFrame, parameters: BaseModel) -> pl.DataFrame:
     )
 
 
+class PageParams(BaseModel):
+    """A host-controlled parameter contract for bounded row projections."""
+
+    min_value: Annotated[int, Field(ge=0, le=100)] = 0
+
+
+def list_values(frame: pl.DataFrame, parameters: BaseModel) -> pl.DataFrame:
+    """Example fixed Polars transformation returning authorized scalar rows."""
+    assert isinstance(parameters, PageParams)  # noqa: S101 -- trusted example contract
+    return frame.filter(pl.col("/value") >= parameters.min_value).select(
+        pl.col("/value").cast(pl.Int64).alias("value")
+    )
+
+
 YAML_COUNT = ParameterizedYamlQuery(
     """version: analytics.query/v1
 dataset: {name: observations}

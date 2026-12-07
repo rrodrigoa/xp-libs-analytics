@@ -13,6 +13,7 @@ from pathlib import Path
 REQUIRED_DIRS = (
     "src/xp_libs_analytics/matching/",
     "src/xp_libs_analytics/registry.py",
+    "src/xp_libs_analytics/datasets/",
     "src/xp_libs_analytics/ingest/",
     "src/xp_libs_analytics/policy/",
     "src/xp_libs_analytics/models/",

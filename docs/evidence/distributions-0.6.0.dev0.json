@@ -1,0 +1,12 @@
+[
+  {
+    "artifact": "xp_libs_analytics-0.6.0.dev0-py3-none-any.whl",
+    "sha256": "5ccb6d2a19dd7211f0e0c59fa07816e87c8ed3bb98c49967217b705937de1859",
+    "fresh_install": "passed"
+  },
+  {
+    "artifact": "xp_libs_analytics-0.6.0.dev0.tar.gz",
+    "sha256": "81ae05b4814936bb4b6958414f0c3d61b5d1d600d708816ebb11621891a8b04c",
+    "fresh_install": "passed"
+  }
+]

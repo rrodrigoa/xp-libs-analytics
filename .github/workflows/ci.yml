@@ -20,10 +20,13 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: '3.12'
+      - name: Check workflow syntax and permissions expressions
+        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.11 -color
       - run: python -m pip install -c requirements-lock.txt -e '.[dev,mcp,agent-eval]'
       - run: ruff check .
       - run: ruff format --check .
       - run: mypy src/xp_libs_analytics
+      - run: python scripts/verify_agent_contracts.py
   tests:
     name: tests (${{ matrix.os }}, ${{ matrix.python }})
     runs-on: ${{ matrix.os }}
@@ -54,22 +57,33 @@ jobs:
             junit.xml
             coverage.json
             coverage.xml
-            docs/evidence/resource-probes.json
+            docs/evidence/resource-probes-*.json
           retention-days: 7
   package:
-    name: build-smoke
-    runs-on: ubuntu-latest
+    name: build-smoke (${{ matrix.os }}, ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ['3.12', '3.13', '3.14']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
-          python-version: '3.12'
+          python-version: ${{ matrix.python }}
       - run: python -m pip install -c requirements-lock.txt build twine
       - run: python -m build
       - run: python -m twine check dist/*
       - run: python scripts/verify_dist.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: distributions-${{ matrix.os }}-${{ matrix.python }}
+          path: docs/evidence/distributions-*.json
+          retention-days: 7
   benchmark:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
@@ -83,10 +97,12 @@ jobs:
       - run: python -m pip install -c requirements-lock.txt -e '.[dev]'
       - run: python scripts/benchmark.py
       - run: python scripts/benchmark_matching.py --trusted-in-process
+      - run: python -m scripts.benchmark_agent_runtime --rows 1000 --repeats 5 --output docs/evidence/agent-runtime-benchmark.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: benchmarks
           path: |
             docs/evidence/benchmarks.json
             docs/evidence/matching-benchmarks-v0.4.json
+            docs/evidence/agent-runtime-benchmark.json
           retention-days: 7

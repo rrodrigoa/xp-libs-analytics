@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "xp-libs-analytics"
-version = "0.5.0"
-description = "Schema-on-read, in-memory analytics for agent-generated YAML queries"
+version = "0.6.0.dev0"
+description = "Bounded and verifiable analytics for AI agents with registered YAML and Polars queries"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
@@ -80,7 +80,8 @@ ignore = ["B009"] # Attribute lookup across disjoint typed predicate variants.
 "tests/*.py" = ["S101"]
 "tests/**/*.py" = ["S101"]
 "evals/agent_skill/generate.py" = ["E501"] # Human-readable scenario prompt templates.
-"src/xp_libs_analytics/models/__init__.py" = ["UP040"] # Eager aliases for recursive Pydantic schema stability.
+"src/xp_libs_analytics/models/predicates.py" = ["UP040"] # Eager aliases preserve the V1 recursive schema.
+"src/xp_libs_analytics/models/aggregations.py" = ["UP040"] # Eager aliases preserve the V1 schema.
 "scripts/*.py" = ["S101"]
 
 [tool.mypy]

@@ -1,0 +1,58 @@
+[
+  {
+    "probe": "yaml_depth",
+    "outcome": "QUERY_YAML_COMPLEXITY_LIMIT",
+    "wall_seconds": 0.5940000000000509,
+    "peak_rss_bytes": 38436864,
+    "parent_terminated": false,
+    "exit_code": 0
+  },
+  {
+    "probe": "wide_input",
+    "outcome": "INPUT_TOO_WIDE",
+    "wall_seconds": 0.375,
+    "peak_rss_bytes": 46579712,
+    "parent_terminated": false,
+    "exit_code": 0
+  },
+  {
+    "probe": "groups",
+    "outcome": "RESOURCE_GROUPS_LIMIT",
+    "wall_seconds": 0.3589999999999236,
+    "peak_rss_bytes": 45158400,
+    "parent_terminated": false,
+    "exit_code": 0
+  },
+  {
+    "probe": "overlap",
+    "outcome": "QUERY_WINDOW_INVALID",
+    "wall_seconds": 0.32799999999997453,
+    "peak_rss_bytes": 46444544,
+    "parent_terminated": false,
+    "exit_code": 0
+  },
+  {
+    "probe": "distinct",
+    "outcome": "QUERY_TOO_EXPENSIVE",
+    "wall_seconds": 0.32799999999997453,
+    "peak_rss_bytes": 45379584,
+    "parent_terminated": false,
+    "exit_code": 0
+  },
+  {
+    "probe": "memory",
+    "outcome": "RESOURCE_MEMORY_LIMIT",
+    "wall_seconds": 0.2820000000001528,
+    "peak_rss_bytes": 37679104,
+    "parent_terminated": false,
+    "exit_code": 0
+  },
+  {
+    "probe": "cpu",
+    "outcome": "OS_TERMINATED",
+    "wall_seconds": 3.6089999999999236,
+    "peak_rss_bytes": 37744640,
+    "parent_terminated": false,
+    "exit_code": 3221225540
+  }
+]

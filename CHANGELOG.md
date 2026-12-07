@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased — architecture modernization (0.6.0.dev0 candidate)
+
+- Separate query, dataset, execution and MCP responsibilities behind existing stable APIs.
+- Add architecture boundary tests, developer agent contract, and Codex release gates.
+
+## Unreleased — 0.6.0 development candidate
+
+- Add semantic dataset field metadata and policy-filtered registered-query discovery.
+- Add stable registered definition identity, versioned execution receipts, and optional bounded continuation pages.
+- Compile parameterized YAML templates once at MCP registration; retain current-principal and current-snapshot validation.
+- Require explicit shared-catalog opt-in for generated MCP tools in hosted multi-principal deployments.
+- Improve native implementation fingerprinting, telemetry timing and optional stage tracing.
+- Add deployment, security and compatibility documentation and regression tests.
+
+
 ## 0.5.0 — Parameterized registered queries
 
 - Add key-only MCP execution for host-registered YAML or typed queries. Add a typed SDK entry point that bypasses YAML parsing while retaining snapshot planning and authorization.

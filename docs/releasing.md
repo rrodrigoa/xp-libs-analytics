@@ -11,3 +11,13 @@ Register separate [Trusted Publishers](https://docs.pypi.org/trusted-publishers/
 The release workflow validates tag/version, runs quality gates, builds once, smoke-tests artifacts and records SHA256 hashes. It publishes to protected TestPyPI, downloads and compares the exact wheel, smoke-tests that fetched wheel, then publishes identical artifacts through protected PyPI. Never rebuild between stages or replace an existing version.
 
 After publication, verify a fresh PyPI install, packaged resources, CLI and an actual YAML query; record release SHA/hashes. Workflow files cannot configure account protections or prove hosted CI execution. Follow the [GitHub setup checklist](GITHUB_SETUP.md) before enabling publication.
+
+## Development changes after 0.5.0
+
+The 0.6.0.dev0 source candidate is not published. Do not force-push `v0.5.0` or
+attempt to replace existing PyPI distribution files. After quality and hosted
+evaluation gates are completed, bump both `pyproject.toml` and package
+`__version__` to the intended final release, commit, and push a fresh matching
+release tag. The updated release workflow also creates a GitHub Release with
+verified build artifacts **after** successful production PyPI publication.
+Follow `CODEX_FINAL_VERIFICATION.md` before publishing any release.

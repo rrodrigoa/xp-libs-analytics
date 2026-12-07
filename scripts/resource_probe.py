@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import multiprocessing as mp
+from importlib.metadata import version
 from pathlib import Path
 from time import monotonic, sleep
 
@@ -103,7 +104,7 @@ def main():
         )
         receiver.close()
         process.close()
-    path = Path("docs/evidence/resource-probes.json")
+    path = Path(f"docs/evidence/resource-probes-{version('xp-libs-analytics')}.json")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(results, indent=2) + "\n")
     print(json.dumps(results, indent=2))

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import inspect
 import json
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
@@ -106,6 +107,17 @@ def prepare_native(
 
 
 def native_fingerprint(query: PolarsQuery) -> str:
+    # The module/name alone is insufficient: updating a trusted transform in
+    # place must change its deployed implementation digest.
+    try:
+        implementation = inspect.getsource(query.transform).encode("utf-8")
+    except (OSError, TypeError):
+        code = getattr(query.transform, "__code__", None)
+        implementation = (
+            code.co_code + repr(code.co_consts).encode("utf-8")
+            if code is not None
+            else repr(type(query.transform)).encode("utf-8")
+        )
     definition = (
         query.dataset,
         query.fields,
@@ -113,6 +125,7 @@ def native_fingerprint(query: PolarsQuery) -> str:
         query.max_output_rows,
         getattr(query.transform, "__module__", ""),
         getattr(query.transform, "__qualname__", type(query.transform).__qualname__),
+        hashlib.sha256(implementation).hexdigest(),
     )
     return hashlib.sha256(json.dumps(definition).encode()).hexdigest()
 

@@ -8,6 +8,13 @@ The distribution uses hyphens for package indexes and `pip`; Python imports use 
 
 ## Install and run
 
+From PyPI (Python 3.12+):
+
+```sh
+python -m pip install xp-libs-analytics==0.6.0
+python -m pip install 'xp-libs-analytics[mcp]==0.6.0'  # optional MCP adapter
+```
+
 From this checkout:
 
 ```sh
@@ -174,6 +181,16 @@ and can retrieve the input schema with `analytics_describe_query`. Set
 with named arguments. See [registered query configuration](docs/registered-queries.md)
 and run `python -m examples.registered_queries` for an end-to-end example.
 
+## Architecture and developer entry points
+
+The project uses a cohesive Python `src/` layout. Core query models, bounded ingestion,
+snapshot registry, registered query definitions, execution lifecycle, and MCP
+transport are separated into responsibility-owned modules. Public imports and
+versioned query/result contracts remain compatible; previous root-level modules
+are explicit reexport facades. See [package boundaries](docs/architecture-layout.md),
+[agent engineering contract](AGENTS.md), and the
+[final Codex handoff](CODEX_FINAL_VERIFICATION.md).
+
 ## Development and evidence
 
 Optional real-model evaluations use Inspect AI and the actual MCP adapter. From this checkout, install `python -m pip install -e '.[dev,mcp,agent-eval]'`, then run `python -m evals.agent_skill.cli validate`. Live evaluation accepts the model connection only at execution time; see [evaluation usage](evals/agent_skill/README.md). Normal CI runs offline evaluator tests and excludes live model tests.
@@ -193,3 +210,63 @@ python -m twine check dist/*
 ```
 
 [Verification evidence](docs/evidence/verification.md) records actual local tests, coverage, benchmarks, audit and build hashes. GitHub checks, protected environments and TestPyPI/PyPI publication require maintainer configuration; this checkout makes no publication claim. See [releasing](docs/releasing.md).
+
+## 0.6: professional agent integration
+
+Version 0.6 adds host-authored field meanings/units, versioned
+registered-query descriptions, authorization-filtered MCP catalog discovery,
+compact execution receipts, optional result-page continuations and timing
+instrumentation. The independently published `0.5.0` package does not contain
+these additions. See [professional agent runtime](docs/professional-agent-runtime.md),
+[compatibility](docs/COMPATIBILITY.md) and
+[agent release gates](docs/agent-release-gates.md).
+
+Registered-query example:
+
+```python
+from pydantic import BaseModel, Field
+
+from xp_libs_analytics import AnalyticsEngine, ParameterizedYamlQuery, RegisteredQuerySpec
+from xp_libs_analytics.mcp.server import create_server
+
+engine = AnalyticsEngine()
+engine.register_records(
+    "observations",
+    [{"value": 3}, {"value": 4}],
+    metadata={
+        "grain": "one record per observation",
+        "fields": {"/value": {"description": "Measured quantity", "unit": "count"}},
+    },
+)
+
+
+class Parameters(BaseModel):
+    minimum: int = Field(default=3, ge=0, le=100)
+
+
+YAML_COUNT = ParameterizedYamlQuery(
+    """version: analytics.query/v1
+dataset: {name: observations}
+filters: [{field: /value, op: gte, value: {$param: minimum}}]
+aggregations: [{op: count, as: count}]
+""",
+    Parameters,
+)
+server = create_server(
+    engine,
+    registered_queries={
+        "count": RegisteredQuerySpec(
+            definition=YAML_COUNT,
+            title="Threshold Count",
+            description="Count observations at or above a threshold.",
+            version="1.0.0",
+        )
+    },
+    enable_result_pages=True,
+)
+```
+
+The registered catalog exposes `analytics_list_registered_queries` and
+`analytics_describe_query`. Clients only provide approved keys and parameters,
+not Python code or arbitrary SQL. Generated tools are opt-in and should be used
+only for a catalog whose names and descriptions are safe to enumerate globally.

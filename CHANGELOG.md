@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.6.0 — 2026-12-06
+
+- Separate query, dataset, execution and MCP responsibilities behind existing stable APIs.
+- Add architecture boundary tests, developer agent contract, and Codex release gates.
+
+- Add semantic dataset field metadata and policy-filtered registered-query discovery.
+- Add stable registered definition identity, versioned execution receipts, and optional bounded continuation pages.
+- Compile parameterized YAML templates once at MCP registration; retain current-principal and current-snapshot validation.
+- Require explicit shared-catalog opt-in for generated MCP tools in hosted multi-principal deployments.
+- Improve native implementation fingerprinting, telemetry timing and optional stage tracing.
+- Add deployment, security and compatibility documentation and regression tests.
+- Bind result cursors to exact snapshot identity across independent contexts, enforce
+  page response budgets, and retain shared quotas for denied registered executions.
+- Centralize snapshot retirement in the store and preserve lease/admission cleanup
+  and accurate telemetry through exceptional exits.
+- Verify wheel and sdist installations with actual MCP/native calls on Windows/Linux
+  and Python 3.12–3.14; update vulnerable filelock and semver development pins.
+
+
 ## 0.5.0 — Parameterized registered queries
 
 - Add key-only MCP execution for host-registered YAML or typed queries. Add a typed SDK entry point that bypasses YAML parsing while retaining snapshot planning and authorization.

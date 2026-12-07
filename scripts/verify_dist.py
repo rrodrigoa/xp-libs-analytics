@@ -5,6 +5,7 @@ import json
 import os
 import subprocess
 import tempfile
+import tomllib
 import venv
 from pathlib import Path
 
@@ -15,8 +16,9 @@ def checked(args, **kwargs):
 
 def main():
     root = Path(__file__).resolve().parents[1]
-    wheel = next((root / "dist").glob("*.whl"))
-    sdist = next((root / "dist").glob("*.tar.gz"))
+    version = tomllib.loads((root / "pyproject.toml").read_text())["project"]["version"]
+    wheel = root / "dist" / f"xp_libs_analytics-{version}-py3-none-any.whl"
+    sdist = root / "dist" / f"xp_libs_analytics-{version}.tar.gz"
     report = []
     for artifact in (wheel, sdist):
         with tempfile.TemporaryDirectory(prefix="xp-libs-analytics-smoke-") as temp:
@@ -24,23 +26,36 @@ def main():
             venv.create(folder, with_pip=True)
             bindir = folder / ("Scripts" if os.name == "nt" else "bin")
             python = str(bindir / ("python.exe" if os.name == "nt" else "python"))
-            checked([python, "-m", "pip", "install", str(artifact)], cwd=folder)
+            checked(
+                [
+                    python,
+                    "-m",
+                    "pip",
+                    "install",
+                    "-c",
+                    str(root / "requirements-lock.txt"),
+                    str(artifact),
+                ],
+                cwd=folder,
+            )
             checked([python, str(root / "scripts/smoke.py")], cwd=folder)
             cli = str(
                 bindir / ("xp-libs-analytics.exe" if os.name == "nt" else "xp-libs-analytics")
             )
             checked([cli, "--help"], cwd=folder)
-            if artifact == wheel:
-                checked([python, "-m", "pip", "install", str(artifact) + "[mcp]"], cwd=folder)
-                checked(
-                    [
-                        python,
-                        "-c",
-                        "from xp_libs_analytics.mcp.server import create_server; "
-                        "assert create_server()",
-                    ],
-                    cwd=folder,
-                )
+            checked(
+                [
+                    python,
+                    "-m",
+                    "pip",
+                    "install",
+                    "-c",
+                    str(root / "requirements-lock.txt"),
+                    str(artifact) + "[mcp]",
+                ],
+                cwd=folder,
+            )
+            checked([python, str(root / "scripts/smoke_mcp.py")], cwd=folder)
             report.append(
                 {
                     "artifact": artifact.name,
@@ -48,7 +63,7 @@ def main():
                     "fresh_install": "passed",
                 }
             )
-    target = root / "docs/evidence/distributions.json"
+    target = root / f"docs/evidence/distributions-{version}.json"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(report, indent=2) + "\n")
 

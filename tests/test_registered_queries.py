@@ -36,6 +36,7 @@ async def test_registered_paths_use_current_snapshot_and_capture_definitions(eng
         assert {tool.name for tool in await client.list_tools()} == {
             TOOL,
             "analytics_describe_query",
+            "analytics_list_registered_queries",
             "analytics_error_info",
         }
         assert await client.list_resources() == []
@@ -69,7 +70,7 @@ async def test_registered_query_rejects_input_and_unsafe_yaml(engine):
             assert result["error"]["code"] == "ACCESS_DENIED"
             assert key not in json.dumps(result)
         assert (await call(client, {"key": "Known"}))["error"]["code"] == (
-            "QUERY_YAML_ANCHOR_FORBIDDEN"
+            "ACCESS_DENIED"  # Malformed registered definitions are undiscoverable.
         )
         assert (await call(client, {"query_yaml": "a: 1"}, "analytics_query"))["error"][
             "code"
@@ -99,9 +100,9 @@ async def test_registered_queries_apply_context_policy_and_shared_quota():
     )
     async with Client(server) as client:
         args = {"key": "total"}
-        assert (await call(client, args))["error"]["code"] == "ACCESS_FIELD_DENIED"
+        assert (await call(client, args))["error"]["code"] == "ACCESS_DENIED"
         current[0] = other
-        assert (await call(client, args))["error"]["code"] == "DATASET_NAME_UNKNOWN"
+        assert (await call(client, args))["error"]["code"] == "ACCESS_DENIED"
         current[0] = engine
         assert (await call(client, args))["rows"] == [{"total": 4}]
         assert (await call(client, args))["error"]["code"] == "QUERY_TOO_EXPENSIVE"

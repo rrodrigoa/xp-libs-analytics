@@ -8,9 +8,10 @@ from importlib.resources import files
 
 from pydantic import BaseModel
 
-from xp_libs_analytics import AnalyticsEngine, ParameterizedYamlQuery
+from xp_libs_analytics import AnalyticsEngine, ParameterizedYamlQuery, __version__
 
 assert "fastmcp" not in sys.modules
+assert distribution("xp-libs-analytics").version == __version__
 assert any(
     str(p).endswith("licenses/THIRD_PARTY_NOTICES.md")
     for p in distribution("xp-libs-analytics").files

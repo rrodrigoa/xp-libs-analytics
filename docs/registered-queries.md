@@ -62,3 +62,56 @@ and parameter processing.
 
 Run `python -m examples.registered_queries` from the source checkout with the MCP
 extra installed. The example uses one parameter model with both query types.
+
+## 0.6 development: semantic registered-query catalog
+
+For agent-facing discovery, wrap a definition in `RegisteredQuerySpec`:
+
+```python
+from xp_libs_analytics import RegisteredQuerySpec
+
+registered_queries = {
+    "regional_count": RegisteredQuerySpec(
+        definition=YAML_COUNT,
+        title="Count Measurements",
+        description="Count authorized measurements at or above a threshold.",
+        use_when="The user requests an observation count with a minimum value.",
+        version="1.0.0",
+    ),
+}
+server = create_server(engine, registered_queries=registered_queries)
+```
+
+The new `analytics_list_registered_queries` tool returns authorized catalog
+entries; `analytics_describe_query` now includes semantic metadata, definition
+version, a static digest, parameter JSON Schema and, for native Polars,
+output-schema metadata. These calls fail closed when a dataset, source field or
+required scope is unavailable to the current principal. Catalog visibility is
+checked again for each query execution.
+
+A server-wide `generated_tools=True` catalog advertises all generated tool
+names/descriptions even when runtime authorization will deny execution. Hosted
+multi-principal resolvers therefore reject `generated_tools=True` unless the
+host explicitly passes `shared_generated_catalog=True`. Use the generic
+catalog tools instead when query names vary across tenants.
+
+Successful queries now include an additive `receipt` with execution ID,
+source-revision provenance, result counts and a registered query definition
+version/digest. The digest is based on the trusted static definition and excludes
+supplied runtime parameter values. A native Polars definition digest also
+includes its source implementation hash where inspectable.
+
+To page the *already-computed bounded result*, optionally start the server with
+`enable_result_pages=True, result_page_size=50`. Follow the returned
+`pagination.next_cursor` with `analytics_result_page(cursor)`. The cursor is
+signed, expires within five minutes, and cannot be used after revocation or
+snapshot replacement. This does not paginate underlying data and is not a
+persistent result store.
+
+## Native safety reminder
+
+A host can explicitly opt into trusted in-process native execution for local
+uses, but when a resolver is serving multiple principals over a hosted MCP
+service, `PolarsQuery` calls require `AnalyticsEngine(isolated=True)`.
+Even an isolated Python function can access its process filesystem/network
+unless the **host** applies OS/container restrictions.

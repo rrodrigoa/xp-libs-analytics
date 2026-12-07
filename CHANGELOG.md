@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.1 — 2026-12-06
+
+- Keep the SDK benchmark and its native query definitions usable without FastMCP
+  by loading transport imports only inside the MCP demo entry point.
+- Add a real benchmark regression with all MCP/evaluation imports blocked and run
+  benchmarks on PRs as well as main pushes.
+- Supersede the unpublished 0.6.0 verification tag. Its publication workflow was
+  cancelled before either index received artifacts; the immutable tag is retained.
+
 ## 0.6.0 — 2026-12-06
 
 - Separate query, dataset, execution and MCP responsibilities behind existing stable APIs.

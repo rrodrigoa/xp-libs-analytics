@@ -73,3 +73,30 @@ assert engine.query_yaml(text)['rows']==[{'mean':3.0}]
 assert not any(name.startswith(('fastmcp','inspect_ai','evals')) for name in sys.modules)
 """
     subprocess.run([sys.executable, "-c", code], check=True)  # noqa: S603 -- fixed test program
+
+
+def test_sdk_benchmark_runs_without_mcp_or_evaluation_dependencies():
+    code = """
+import importlib.abc, runpy, sys
+class BlockOptional(importlib.abc.MetaPathFinder):
+    def find_spec(self, fullname, path=None, target=None):
+        if fullname.split('.')[0] in {'fastmcp','mcp','inspect_ai','openai'}:
+            raise ImportError('Optional package intentionally blocked')
+sys.meta_path.insert(0, BlockOptional())
+sys.argv = ['benchmark_agent_runtime', '--rows', '10', '--repeats', '3']
+runpy.run_module('scripts.benchmark_agent_runtime', run_name='__main__')
+assert not any(name.startswith('xp_libs_analytics.mcp') for name in sys.modules)
+"""
+    result = subprocess.run(  # noqa: S603 -- fixed test program and interpreter
+        [sys.executable, "-c", code], check=True, capture_output=True, text=True
+    )
+    import json
+
+    report = json.loads(result.stdout)
+    assert {entry["path"] for entry in report["results"]} == {
+        "fixed_yaml",
+        "typed",
+        "parameterized_yaml",
+        "native_polars",
+    }
+    assert all(entry["rows"] == 10 and entry["repeats"] == 3 for entry in report["results"])

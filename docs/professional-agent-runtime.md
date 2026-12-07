@@ -1,6 +1,6 @@
 # Professional analytics for AI agents — architecture and threat boundaries
 
-Version: **0.6.0**. Source baseline: 0.5.0 at `2d08573`.
+Version: **0.6.1**. Source baseline: 0.5.0 at `2d08573`.
 See the PR's verification evidence for measured checks and remaining operational limits.
 
 ## Query modes and trust

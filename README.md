@@ -11,8 +11,8 @@ The distribution uses hyphens for package indexes and `pip`; Python imports use 
 From PyPI (Python 3.12+):
 
 ```sh
-python -m pip install xp-libs-analytics==0.6.0
-python -m pip install 'xp-libs-analytics[mcp]==0.6.0'  # optional MCP adapter
+python -m pip install xp-libs-analytics==0.6.1
+python -m pip install 'xp-libs-analytics[mcp]==0.6.1'  # optional MCP adapter
 ```
 
 From this checkout:

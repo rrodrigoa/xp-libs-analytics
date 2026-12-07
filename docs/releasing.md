@@ -14,16 +14,21 @@ The release workflow validates tag/version, runs quality gates, builds once, smo
 
 After publication, verify a fresh PyPI install, packaged resources, CLI and an actual YAML query; record release SHA/hashes. Workflow files cannot configure account protections or prove hosted CI execution. Follow the [GitHub setup checklist](GITHUB_SETUP.md) before enabling publication.
 
-## Version 0.6.0
+## Version 0.6.1
 
-The owner authorized merging and publishing 0.6.0 after completion of the OO
+The owner authorized merging and publishing after completion of the OO
 modernization and deterministic verification. Both indexes were checked before
 the version promotion: 0.5.0 existed and 0.6.0 was available. Both `pyproject.toml`
-and package `__version__` declare 0.6.0. Preserve all existing tags and files.
+and package `__version__` now declare 0.6.1. Preserve all existing tags and files.
+
+The 0.6.0 tag exposed a push-only benchmark import of optional FastMCP. Its release
+workflow was cancelled during verification, and both indexes confirmed 0.6.0 was
+absent. Keep that tag unchanged; the corrected release uses 0.6.1, also checked
+available on both indexes. Benchmarks now run before PR merge as well.
 
 Observe the Windows/Linux × Python 3.12–3.14 test and installed-artifact matrix,
 lint/type checks, dependency audit and security checks before merging the PR.
-Create `v0.6.0` on the merged commit; the workflow independently repeats checks
+Create `v0.6.1` on the merged commit; the workflow independently repeats checks
 before TestPyPI → exact-artifact verification → PyPI → GitHub Release. Verify
 the published artifact hashes and install the indexed package in a fresh venv.
 See [PR #19](https://github.com/rrodrigoa/xp-libs-analytics/pull/19) for exact

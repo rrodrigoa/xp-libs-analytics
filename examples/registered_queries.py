@@ -4,11 +4,9 @@ import asyncio
 from typing import Annotated
 
 import polars as pl
-from fastmcp import Client
 from pydantic import BaseModel, Field
 
 from xp_libs_analytics import AnalyticsEngine, ParameterizedYamlQuery, PolarsQuery
-from xp_libs_analytics.mcp.server import create_server
 
 
 class Minimum(BaseModel):
@@ -50,6 +48,10 @@ POLARS_COUNT = PolarsQuery("observations", ("/value",), count_values, Minimum, {
 
 
 async def main() -> None:
+    from fastmcp import Client
+
+    from xp_libs_analytics.mcp.server import create_server
+
     engine = AnalyticsEngine()
     engine.register_records("observations", [{"value": 1}, {"value": 3}, {"value": 4}])
     server = create_server(

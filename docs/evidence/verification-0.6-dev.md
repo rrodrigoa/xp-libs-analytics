@@ -42,8 +42,9 @@ focused test command passed with normal host process permissions.
 ## Local commands and results
 
 Commands use `.venv/Scripts/python.exe` as `python` and run from the repository root.
-Each successful command below returned exit 0. Hosted matrix evidence will be
-appended after observing its actual completion.
+Each successful command below returned exit 0. Hosted results and exact run links
+are recorded in [PR #19](https://github.com/rrodrigoa/xp-libs-analytics/pull/19)
+after observing their actual completion; the PR checks identify the tested head.
 
 | Command | Observed result |
 | --- | --- |
@@ -113,8 +114,8 @@ workflow triggers only on `v*` tags. OIDC write permission exists only in the
 publishing jobs; GitHub Release gets contents-write only after successful PyPI
 publication. This PR creates no tag, merge, release or package publication.
 
-Hosted Windows/Linux × Python 3.12/3.13/3.14 outcomes and exact run links are
-pending observation. Independent code/security review and credentialed live-model
+Hosted Windows/Linux × Python 3.12/3.13/3.14 outcomes and exact run links belong
+to the PR's revision-bound checks and final PR description. Independent code/security review and credentialed live-model
 release evaluation remain maintainer-owned release requirements. The optional
 follow-on service, durable paging, cache and OpenTelemetry adapter designs are
 explicitly outside this PR's implementation scope.

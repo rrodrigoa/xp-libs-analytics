@@ -1,1 +1,1 @@
-sample = missing_fixture_value
+import math

@@ -19,7 +19,7 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
-      - uses: rrodrigoa/xp-qa-factory@e2e3c0623b02e99bbd1c7a8b4e5872543e7b4fbf
+      - uses: rrodrigoa/xp-qa-factory@1eee23abd170974a1e55d3d65e3272200b072bfd
         id: xpqa
         with:
           policy: .github/xpqa-policy.yaml
@@ -45,7 +45,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: rrodrigoa/xp-qa-factory
-          ref: e2e3c0623b02e99bbd1c7a8b4e5872543e7b4fbf
+          ref: 1eee23abd170974a1e55d3d65e3272200b072bfd
           persist-credentials: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:

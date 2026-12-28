@@ -6,19 +6,19 @@ jobs:
   qa:
     if: github.event.pull_request.head.repo.full_name == github.repository
     permissions:
-      contents: read
+      contents: write
       checks: write
       pull-requests: write
-    uses: rrodrigoa/xp-qa-factory/.github/workflows/xpqa-pr.yml@ce53ca0820c08192ab5fd343d6f2fd7c5aac96da
+    uses: rrodrigoa/xp-qa-factory/.github/workflows/xpqa-pr.yml@a0411a86c39882a0925931936c04d681574c5738
     with:
-      action-ref: ce53ca0820c08192ab5fd343d6f2fd7c5aac96da
+      action-ref: a0411a86c39882a0925931936c04d681574c5738
       image: ghcr.io/rrodrigoa/xp-qa-factory@sha256:900ca84f2e61e7d1427f7ca73145b0c25db8d8d0c3b8203831ddf84e00801f53
       policy: xpqa-fixture.yaml
   fork-qa:
     if: github.event.pull_request.head.repo.full_name != github.repository
-    uses: rrodrigoa/xp-qa-factory/.github/workflows/xpqa-reusable.yml@ce53ca0820c08192ab5fd343d6f2fd7c5aac96da
+    uses: rrodrigoa/xp-qa-factory/.github/workflows/xpqa-reusable.yml@a0411a86c39882a0925931936c04d681574c5738
     with:
-      action-ref: ce53ca0820c08192ab5fd343d6f2fd7c5aac96da
+      action-ref: a0411a86c39882a0925931936c04d681574c5738
       image: ghcr.io/rrodrigoa/xp-qa-factory@sha256:900ca84f2e61e7d1427f7ca73145b0c25db8d8d0c3b8203831ddf84e00801f53
       policy: xpqa-fixture.yaml
       mode: regression

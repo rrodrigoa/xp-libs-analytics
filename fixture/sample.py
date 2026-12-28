@@ -1,2 +1,2 @@
 def answer():
-    return missing(1, 2)
+    return 3

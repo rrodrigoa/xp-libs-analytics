@@ -1,0 +1,24 @@
+name: XP QA live fixture
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  qa:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      contents: read
+      checks: write
+      pull-requests: write
+    uses: rrodrigoa/xp-qa-factory/.github/workflows/xpqa-pr.yml@ce53ca0820c08192ab5fd343d6f2fd7c5aac96da
+    with:
+      action-ref: ce53ca0820c08192ab5fd343d6f2fd7c5aac96da
+      image: ghcr.io/rrodrigoa/xp-qa-factory@sha256:900ca84f2e61e7d1427f7ca73145b0c25db8d8d0c3b8203831ddf84e00801f53
+      policy: xpqa-fixture.yaml
+  fork-qa:
+    if: github.event.pull_request.head.repo.full_name != github.repository
+    uses: rrodrigoa/xp-qa-factory/.github/workflows/xpqa-reusable.yml@ce53ca0820c08192ab5fd343d6f2fd7c5aac96da
+    with:
+      action-ref: ce53ca0820c08192ab5fd343d6f2fd7c5aac96da
+      image: ghcr.io/rrodrigoa/xp-qa-factory@sha256:900ca84f2e61e7d1427f7ca73145b0c25db8d8d0c3b8203831ddf84e00801f53
+      policy: xpqa-fixture.yaml
+      mode: regression

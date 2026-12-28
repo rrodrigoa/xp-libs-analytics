@@ -1,0 +1,6 @@
+schema: 1
+sources: [fixture]
+providers: [inventory, ruff]
+required: [inventory, ruff]
+options:
+  ruff_select: [F]

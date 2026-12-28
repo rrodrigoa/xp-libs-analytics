@@ -1,2 +1,2 @@
 def answer():
-    return 1
+    return 2

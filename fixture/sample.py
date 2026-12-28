@@ -1,2 +1,2 @@
 def answer():
-    return undefined_value
+    return 3
